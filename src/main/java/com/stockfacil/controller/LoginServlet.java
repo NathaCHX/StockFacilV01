@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 
-/*** @author natha*/
 /** Semana 10. GET muestra el formulario; POST revisa usuario y contraseña. */
 @WebServlet("/login")
 /*** @author natha*/

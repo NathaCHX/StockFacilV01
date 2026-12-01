@@ -39,5 +39,10 @@
         <button class="btn btn-primary">Guardar</button>
         <a class="btn btn-link" href="usuarios">Cancelar</a>
     </div>
+    <c:if test="${u.idUsuario != 0 && sessionScope.usuario != null && u.idUsuario == sessionScope.usuario.idUsuario}">
+        <div class="alert alert-info py-2">
+            Estás editando tu propia cuenta: no puedes desactivarte ni cambiar tu rol de ADMIN.
+        </div>
+    </c:if>
 </form>
 <%@ include file="../comun/pie.jsp" %>

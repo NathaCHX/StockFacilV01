@@ -15,6 +15,7 @@ import java.rmi.ServerException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.servlet.http.HttpSession;
 
 @WebServlet("/usuarios")
 /*** @author natha*/
@@ -82,6 +83,17 @@ public class UsuarioServlet extends HttpServlet {
                 mostrarFormulario(u, req, resp);
                 return;
             }
+            Object objSesion = req.getSession(false) != null
+                    ? req.getSession(false).getAttribute("usuario")
+                    : null;
+            if (!esNuevo && objSesion instanceof Usuario) {
+                Usuario usuarioSesion = (Usuario) objSesion;
+                if (u.getIdUsuario() == usuarioSesion.getIdUsuario()
+                        && (!u.isActivo() || u.getIdRol() != 1)) {
+                    errores.add("No puede desactivarse ni quitarse el rol ADMIN a sí mismo.");
+                }
+            }
+
             //3. LA CONTRASEÑA NUNCA SE GUARDA TAL CUAL LA DIGITE EL USUARIO, SE GUARDA SU HASH
             u.setClave(escribioClave ? BCrypt.hashpw(clave, BCrypt.gensalt()) : null);
 
