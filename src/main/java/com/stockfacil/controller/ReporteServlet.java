@@ -54,7 +54,7 @@ public class ReporteServlet extends HttpServlet {
      * Convierte el texto "2026-11-30" en fecha; si viene vacío o mal escrito,
      * usa la fecha por defecto.
      */
-    private LocalDate leerFecha(String texto, LocalDate porDefecto) {
+    static LocalDate leerFecha(String texto, LocalDate porDefecto) {
         try {
             return (texto == null || texto.isBlank()) ? porDefecto : LocalDate.parse(texto);
         } catch (DateTimeParseException e) {

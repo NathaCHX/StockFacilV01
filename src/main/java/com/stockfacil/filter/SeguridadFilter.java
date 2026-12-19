@@ -23,8 +23,13 @@ public class SeguridadFilter extends HttpFilter {
             throws IOException, ServletException {
         String ruta = req.getServletPath();
 
+        if (ruta.startsWith("/img/") || ruta.startsWith("/css/") || ruta.startsWith("/js/")) {
+            chain.doFilter(req, resp);
+            return;
+        }
+
         // 1. El login es público
-        if (ruta.equals("/login")) {
+        if (ruta.equals("/login") || ruta.equals("/logout")) {
             chain.doFilter(req, resp);
             return;
         }
@@ -47,7 +52,7 @@ public class SeguridadFilter extends HttpFilter {
 
     private boolean soloAdmin(String ruta, HttpServletRequest req) {
         //* Semana 12: tampoco entra a reportes. 
-        if (ruta.equals("/usuarios") || ruta.equals("/reportes")) { 
+        if (ruta.equals("/usuarios") || ruta.equals("/reportes") || ruta.equals("/excel")) { 
             return true;
         }
         if (ruta.equals("/categorias") || ruta.equals("/productos")) {

@@ -122,6 +122,41 @@ public class ProductoDAO {
         return lista;
     }
     
+    public List<Producto> buscar(String texto, Integer idCategoria) throws SQLException {
+    StringBuilder sql = new StringBuilder(SELECT_BASE).append("WHERE 1=1 ");
+    List<Object> params = new ArrayList<>();
+
+    if (idCategoria != null && idCategoria > 0) {
+        sql.append("AND p.id_categoria = ? ");
+        params.add(idCategoria);
+    }
+
+    if (texto != null && !texto.isBlank()) {
+        sql.append("AND (LOWER(p.nombre) LIKE ? OR LOWER(p.codigo) LIKE ?) ");
+        String patron = "%" + texto.trim().toLowerCase() + "%";
+        params.add(patron);
+        params.add(patron);
+    }
+
+    sql.append("ORDER BY p.nombre");
+
+    List<Producto> lista = new ArrayList<>();
+    try (Connection con = Conexion.obtener();
+         PreparedStatement ps = con.prepareStatement(sql.toString())) {
+
+        for (int i = 0; i < params.size(); i++) {
+            ps.setObject(i + 1, params.get(i));
+        }
+
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+    }
+    return lista;
+}
+    
     private Producto mapear(ResultSet rs) throws SQLException {
         Producto p = new Producto();
         p.setIdProducto(rs.getInt("id_producto"));

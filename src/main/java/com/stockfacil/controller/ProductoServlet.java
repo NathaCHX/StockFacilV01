@@ -36,7 +36,31 @@ public class ProductoServlet extends HttpServlet {
                 int id = Integer.parseInt(req.getParameter("id"));
                 mostrarFormulario(dao.buscarPorId(id), req, resp);
             } else {
-                req.setAttribute("productos", dao.listar());
+                String q = req.getParameter("q");
+                String catParam = req.getParameter("categoria");
+
+                String qLimpio = (q != null) ? q.trim() : "";
+                Integer idCategoria = null;
+
+                if (catParam != null && !catParam.isBlank()) {
+                    try {
+                        int val = Integer.parseInt(catParam.trim());
+                        if (val > 0) {
+                            idCategoria = val;
+                        }
+                    } catch (NumberFormatException ignored) {
+                        idCategoria = null;
+                    }
+                }
+
+                List<Producto> productos = (qLimpio.isEmpty() && idCategoria == null)
+                        ? dao.listar()
+                        : dao.buscar(qLimpio, idCategoria);
+
+                req.setAttribute("productos", productos);
+                req.setAttribute("categorias", categoriaDAO.listarActivas());
+                req.setAttribute("q", qLimpio);
+                req.setAttribute("categoriaSeleccionada", idCategoria);
                 req.getRequestDispatcher("/WEB-INF/jsp/productos/lista.jsp").forward(req, resp);
             }
         } catch (SQLException e) {
